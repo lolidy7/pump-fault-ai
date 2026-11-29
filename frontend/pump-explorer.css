@@ -1,0 +1,73 @@
+.pump-explorer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: #fff;
+}
+
+.explorer-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px 14px; margin-bottom: 14px; }
+.explorer-heading h2 { font-size: 1.25rem; letter-spacing: -.025em; }
+.explorer-actions { display: flex; align-items: center; gap: 7px; }
+.flow-applications {
+  appearance: auto; min-height: 40px; max-width: 100%; padding: 6px 8px;
+  border: 1px solid #b7cbd5; border-radius: 8px; background: #f8fbfc;
+  font: 650 .82rem Inter, "Segoe UI", sans-serif; color: var(--ink); cursor: pointer;
+}
+.flow-toggle {
+  padding: 8px 12px; min-height: 40px; border: 1px solid #97bfb9; border-radius: 8px;
+  background: #edf7f5; color: #105d57; font-weight: 700; font-size: .83rem; cursor: pointer;
+}
+.flow-toggle:hover { background: #deefeb; }
+.flow-toggle[aria-pressed="true"] { background: #147773; color: #fff; border-color: #147773; }
+.flow-toggle:disabled { opacity: .55; cursor: default; }
+.pump-viewport {
+  position: relative; flex: 1; min-height: 388px; min-width: 0; overflow: hidden; isolation: isolate;
+  border: 1px solid #cadae2; border-radius: 12px; background: #e9f3f3;
+}
+.pump-viewport .pump-canvas { position: absolute; inset: 0; width: 100%; height: 100%; background: none; cursor: grab; }
+.pump-viewport .pump-canvas:active { cursor: grabbing; }
+.pump-viewport-status {
+  position: absolute; z-index: 1; inset: 0; display: grid; place-content: center;
+  text-align: center; padding: 24px; color: #36596a; font-size: .88rem;
+}
+.camera-toolbar {
+  position: absolute; inset-inline-end: 9px; top: 9px; z-index: 4; display: flex; gap: 2px;
+  padding: 3px; background: #f9fdfde8; border: 1px solid #d4e3e6; border-radius: 9px;
+}
+.camera-button {
+  min-width: 30px; min-height: 30px; padding: 2px 6px; font-size: 1.05rem; font-weight: 700;
+  border: 0; border-radius: 5px; background: transparent; color: var(--ink); cursor: pointer;
+}
+.camera-button:last-child { font-size: .72rem; padding-inline: 9px; }
+.camera-button:hover { background: #deefeb; }
+.model-labels { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.model-label, .model-leader, .model-pin, .flow-pin { position: absolute; left: 0; top: 0; }
+.model-leader {
+  height: 2px; transform-origin: left center; background: #2e6872; box-shadow: 0 0 2px #fff;
+}
+.model-pin {
+  display: grid; place-items: center; min-width: 39px; min-height: 29px; padding: 3px 6px;
+  border: 2px solid #fff; border-radius: 7px; background: #21465f; color: #fff; font-weight: 750;
+  font-size: .72rem; box-shadow: 0 1px 5px #18324642; pointer-events: auto; cursor: pointer;
+}
+.model-pin:hover, .model-pin[aria-pressed="true"] { background: #9a4b15; }
+.model-pin[aria-pressed="true"] { z-index: 2; }
+.flow-pin {
+  padding: 4px 7px; border: 1px solid #c9dfe4; border-radius: 6px; background: #f8ffff;
+  color: #195369; font-weight: 700; font-size: .7rem; white-space: nowrap; box-shadow: 0 1px 4px #163b5120;
+}
+.pump-explorer [hidden] { display: none; }
+.pump-explorer :is(button, select):focus-visible { outline: 2px solid #147773; outline-offset: 2px; }
+
+@media (max-width: 950px) {
+  .pump-explorer { padding-inline: 13px; }
+  .pump-viewport { flex: none; min-height: 0; height: clamp(275px, 62vw, 416px); }
+}
+@media (max-width: 440px) {
+  .model-pin { min-height: 32px; min-width: 36px; }
+  .explorer-heading h2 { font-size: 1.11rem; }
+  .flow-toggle { font-size: .73rem; padding-inline: 8px; }
+}

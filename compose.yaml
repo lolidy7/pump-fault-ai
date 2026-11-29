@@ -1,0 +1,14 @@
+services:
+  replay:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:${REPLAY_PORT:-8765}:8080"
+    volumes:
+      - type: bind
+        source: ./data/clean_original_data
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
