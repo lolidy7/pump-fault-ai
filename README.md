@@ -44,7 +44,7 @@ From the project root in PowerShell, install the dependencies and open the noteb
 python -m jupyterlab model/src/train.ipynb
 ```
 
-The bootstrap activates `.venv` and selects the CUDA build of PyTorch when it detects an NVIDIA GPU. Pass `-Cpu` to install the CPU build. In JupyterLab, run all cells using the environment's **Python 3 (ipykernel)** kernel. The notebook uses `data/clean_data/`, displays the experiment and test results, and saves `model/weight/best_cnn.pt` and `model/weight/best_cnn_gru.pt` after evaluation.
+The bootstrap activates `.venv` and selects the CUDA build of PyTorch when it detects an NVIDIA GPU. Pass `-Cpu` to install the CPU build. In JupyterLab, run all cells using the environment's **Python 3 (ipykernel)** kernel. The notebook uses `data/clean_data/` and `data/clean_original_data/`. It trains CNN, CNN+GRU, and spectrogram CNN + SVM, saves the three selected checkpoints in `model/weight/`, and exports test figures from the saved checkpoints to `model/results/`.
 
 To run only the two-stage development experiment, run the first four code cells, then the **Validate the two-stage fault rule** section. It fits two grouped folds, chooses a healthy-versus-fault cutoff from their predictions, and reports false alarms and missed faults by recording group and speed.
 
