@@ -12,3 +12,9 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: ./model/weight/best_spectrogram_cnn_svm.pt
+        target: /weights/best_spectrogram_cnn_svm.pt
+        read_only: true
+        bind:
+          create_host_path: false

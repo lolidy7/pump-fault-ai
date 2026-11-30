@@ -74,7 +74,7 @@ async function loadSpeeds() {
     const response = await fetch("/api/replays/speeds", {cache: "no-store"});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load motor speeds.");
-    selectedSpeed.val = String(data.speeds_pct[0]);
+    selectedSpeed.val = "";
     speedOptions.val = data.speeds_pct;
   } catch (error) {
     errorMessage.val = error instanceof SyntaxError ? "Could not read the motor speeds response." : error.message;
@@ -96,7 +96,8 @@ async function startReplay() {
   renderTime(0);
 
   try {
-    const response = await fetch(`/api/replays?speed_pct=${encodeURIComponent(selectedSpeed.val)}`, {method: "POST"});
+    const query = selectedSpeed.val ? `?speed_pct=${encodeURIComponent(selectedSpeed.val)}` : "";
+    const response = await fetch(`/api/replays${query}`, {method: "POST"});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Could not load a replay.");
     const buffer = await audio.load(data.audio_url);
@@ -159,7 +160,8 @@ const page = div(
                 id: "motor-speed",
                 disabled: () => busy.val || !speeds.length,
                 onchange: event => { selectedSpeed.val = event.target.value; },
-              }, ...(speeds.length ? speeds.map(speed => option({value: speed}, `${speed}%`)) : [option("—")]));
+              }, option({value: ""}, speeds.length ? "Any speed" : "—"),
+                ...speeds.map(speed => option({value: speed}, `${speed}%`)));
             },
           ),
           button({class: "start-button", type: "button", disabled: () => busy.val || loadingSpeeds.val,
@@ -194,7 +196,7 @@ const page = div(
         div({class: "replay-status"},
           span({class: () => `status status-${stage.val}`, role: "status"}, () => statusText[stage.val]),
           span({hidden: () => motorSpeed.val === null || String(motorSpeed.val) === selectedSpeed.val},
-            () => `Last replay at ${motorSpeed.val}%`),
+            () => `Replay speed ${motorSpeed.val}%`),
           span(() => `${shownSeconds.val.toFixed(1)} / ${replaySeconds} s`),
         ),
       ),
@@ -204,7 +206,15 @@ const page = div(
     ),
     section({class: "condition-output", hidden: () => mode.val !== "ai", "aria-labelledby": "condition-output-title"},
       h2({id: "condition-output-title"}, "AI condition output"),
-      p("Awaiting a trained model"),
+      div({role: "status"}, () => {
+        if (stage.val !== "finished") return p(busy.val ? "Result shown when the replay ends." : "Start a 12-second replay to see the result.");
+        const {prediction, recorded_condition: recorded} = replay;
+        return div({class: "prediction-results"},
+          p("Predicted condition ", span(prediction.condition.name)),
+          p("Inference time ", span(`${prediction.inference_ms.toFixed(2)} ms`)),
+          p("Recorded condition ", span({title: recorded.description}, recorded.name)),
+        );
+      }),
     ),
     div({class: () => `replay-workspace${mode.val === "normal" ? " pump-only" : ""}`},
       pumpExplorer(selectedSensor, stage, motorSpeed),

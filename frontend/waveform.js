@@ -1,7 +1,7 @@
 const axisColor = "#dce6ed";
 const baselineColor = "#b5c6d2";
 const waveformColor = "#147773";
-export const replaySeconds = 24;
+export const replaySeconds = 12;
 
 export function channelLimit(channel) {
   const max = channel.max_g.reduce((peak, high, index) => (

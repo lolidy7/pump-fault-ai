@@ -1,14 +1,14 @@
 # Pump Fault Lab
 
-This local web demo replays recorded Motor-2 vibration. Choose **50%**, **75%**, or **100%** motor speed and press **Start machine**. Each run randomly draws a healthy and fault pair at that speed from recordings with similar stereo sound, then plays 12 seconds from each clip.
+This local web demo replays recorded Motor-2 vibration. Choose **Any speed**, **50%**, **75%**, or **100%** and press **Start machine** to play one random 12-second test clip.
 
 - **Normal** shows the interactive pump and plays the recorded vibration mix.
 - **Technician** also displays all five waveforms as a continuous trace on a shared clock. The technician interprets those traces manually.
-- **Pump fault AI** adds a condition output panel. It displays **Awaiting a trained model** until model inference is available.
+- **Pump fault AI** shows the predicted condition, recorded condition, and inference time at the end of the replay.
 
 Switch views during or after a run to compare the same recording. The finished waveforms stay available until the next run starts.
 
-Sound is on by default. The demo turns all five accelerometer signals into one stereo mix, with the motor sensors toward the left and pump sensors toward the right. The same gain per sensor applies across both clips. Use **Sound on** to mute the mix during a replay.
+Sound is on by default. The demo turns all five accelerometer signals into one stereo mix, with the motor sensors toward the left and pump sensors toward the right. Use **Sound on** to mute the mix during a replay.
 
 **Explore the pump** shows the Motor-2 assembly alongside its five waveforms. Select a CH1–CH5 marker to show its measurement axis and highlight the matching waveform. Select it again to clear the highlight. **Show water flow** reveals the impeller, supply and return pipes, and a water tank. **Start machine** runs the replay and animates the coupling and impeller. In the flow view, water circulates for the duration of the replay. The outer layout uses the Grundfos NK 80-250/270 and MG160MA datasheets in `data/original_dataset/Appendices/Other/Datasheets/`, and sensor positions follow Figure 4 in `final_project_proposal_g10.pdf`. The model and water loop are simplified. Three.js r180 is served locally and its license is included in `frontend/vendor/three/`.
 
@@ -54,15 +54,15 @@ To run only the two-stage development experiment, run the first four code cells,
 docker compose up --build
 ```
 
-Open `http://localhost:8765`. Set `REPLAY_PORT` before starting Compose to use a different port. Compose mounts `data/clean_original_data/` read-only.
+Open `http://localhost:8765`. Set `REPLAY_PORT` before starting Compose to use a different port. Compose mounts `data/clean_original_data/` and `model/weight/best_spectrogram_cnn_svm.pt` read-only and runs inference on the CPU.
 
 For local development without Docker:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install 'Flask~=3.1.1'
+.\scripts\bootstrap.ps1
 .\.venv\Scripts\python.exe -B -m flask --app backend.app run --port 8765
 ```
 
-`GET /api/replays/speeds` lists the speeds available in the dataset. `POST /api/replays?speed_pct=75` selects two clips at the requested speed and returns minimum and maximum acceleration readings per 40 ms for each channel, along with the URL for a 20 kHz WAV rendered from those same clips. `frontend/` uses VanJS for the controls, Canvas for the waveforms, and Web Audio to play the mix in sync with the plots. The timed change at 12 seconds is a simulated transition between recorded conditions. VanJS 1.6.0 is included in `frontend/vendor/` with its license.
+**Start machine** selects one random 12-second Motor-2 test clip at the chosen speed. **Any speed** samples across the test pool. In **Pump fault AI** mode, the predicted condition, recorded condition, and inference time appear at the end of playback. The backend reserves the first three healthy test clips at each speed for calibration, matching the notebook.
 
-On first use at each speed, the backend screens a sample of the available recordings and caches the eligible pairs. The filter compares loudness and frequency balance over both clips and near their join, using the same sensor balancing and stereo panning as playback. Pairs that fail the limits are excluded from the demo. The WAV uses a 2 ms adjustment on either side of the join to prevent a splice click.
+`GET /api/replays/speeds` lists the test speeds. `POST /api/replays` accepts an optional `speed_pct` and returns the five waveform summaries, an audio URL, and the prediction for the same clip. The displayed time covers preprocessing and classification, with model loading and calibration performed separately.

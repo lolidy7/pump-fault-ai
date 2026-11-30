@@ -89,6 +89,8 @@ h1 { font-size: clamp(1.83rem, 3.9vw, 2.64rem); letter-spacing: -.055em; line-he
 }
 .condition-output h2 { font-size: 1rem; }
 .condition-output p { color: var(--muted); font-size: .88rem; }
+.prediction-results { display: flex; gap: 6px 18px; flex-wrap: wrap; }
+.prediction-results span { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 .condition-output[hidden], .plots[hidden] { display: none; }
 .replay-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 17px; }
 .replay-workspace.pump-only { grid-template-columns: minmax(0, 1fr); }
